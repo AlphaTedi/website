@@ -1,6 +1,15 @@
 /* Otto v5 — smooth scroll, the living hero gradient, the tilting Mac, and panels built from Otto's own UI. */
 (() => {
   'use strict';
+  // one sentence, three to-dos, three lists (Talk to Otto + Sorted for you, 1.77)
+  var SAID = {
+    text: 'Send Simon the slides on Friday, book a haircut tomorrow, and record the demo video Monday',
+    items: [
+      { title: 'Send Simon the slides', space: 'work', date: 'fri' },
+      { title: 'Book a haircut', space: 'personal', date: 'tomorrow' },
+      { title: 'Record the demo video', space: 'side', date: 'mon' },
+    ],
+  };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -68,7 +77,7 @@
     const n = this.s.notes.find((x) => x.id === this.s.page) || this.s.notes[0];
     return `<div class="dk-scroll dk-page">
         <div class="dk-head"><div class="dk-title">${n.title}</div><div class="dk-date">Monday, Oct 12</div></div>
-        <div class="ot-doc"><h5>Agenda</h5><ul><li>Q4 priorities</li><li>Hiring update from <b>Matt</b></li><li>Launch date with Simon</li></ul><p><br></p><p>Draft lives in <code>launch-plan.md</code>.</p></div>
+        <div class="ot-doc">${this.docHTML(n)}</div>
       </div>
       <div class="dk-foot" aria-hidden="true"></div>${toolsHTML()}`;
   };
@@ -220,8 +229,7 @@
   const resetHero = () => {
     otto.s.view = 'list';
     if (otto.s.active !== 'work') otto.switchTo('work');
-    const sp = otto.space('work');
-    sp.items = sp.items.filter((t) => t.title !== 'Water the plants');
+    otto.s.spaces.forEach((sp) => { sp.items = sp.items.filter((t) => !t.said); });
     otto.render();
   };
   // once open, the notch shows what it can do: a new to-do, the next meeting, the other spaces, a note
@@ -232,7 +240,7 @@
     while (ok()) {
       resetHero();
       await sleep(900); if (!ok()) break;
-      await otto.demo('Water the plants'); if (!ok()) break;
+      await otto.talk(SAID.text, SAID.items); if (!ok()) break;
       await sleep(2200); if (!ok()) break;
       otto.switchTo('personal'); await sleep(2600); if (!ok()) break;
       otto.switchTo('side'); await sleep(2400); if (!ok()) break;
@@ -384,7 +392,8 @@
   /* ================= 2 · tour: steps with a progress ring, the notch on the top edge ================= */
   function tour() {
     const steps = $$('.step'), scenes = $$('.scene'); if (!steps.length) return;
-    const DUR = 7000;
+    // the first step types a to-do, then says three: it needs longer
+    const DURS = [16000, 7000, 7000];
     let cur = 0, p = 0, on = false, last = 0;
     const demos = {};
     const activate = () => Object.entries(demos).forEach(([k, d]) => d && d.active(+k === cur && on));
@@ -402,7 +411,7 @@
     const tick = (now) => {
       if (!on) return;
       const dt = Math.min(64, now - (last || now)); last = now;
-      p += dt / DUR;
+      p += dt / DURS[cur];
       steps[cur].style.setProperty('--p', Math.min(1, p).toFixed(4));
       if (p >= 1) select((cur + 1) % steps.length);
       requestAnimationFrame(tick);
@@ -420,12 +429,25 @@
     let live = false, running = false;
     const run = async () => {
       if (running) return; running = true;
+      const keys = (a) => ks.forEach((k, i) => { k.textContent = a[i]; });
       while (live) {
+        // type it: ⌃⇧N opens Otto with the cursor in a new to-do
+        keys(['⌃', '⇧', 'N']);
         o.setState('idle'); ks.forEach((k) => k.classList.remove('down'));
         await sleep(1100); if (!live) break;
         for (const k of ks) { k.classList.add('down'); await sleep(160); }
         o.setState('hover'); await sleep(200); o.setState('open'); await sleep(400); ks.forEach((k) => k.classList.remove('down'));
-        await sleep(2800);
+        await sleep(2400); if (!live) break;
+        // or say it: ⇧⌘V and talk
+        o.setState('idle'); await sleep(900); if (!live) break;
+        keys(['⇧', '⌘', 'V']);
+        for (const k of ks) { k.classList.add('down'); await sleep(160); }
+        o.setState('hover'); await sleep(200); o.setState('open'); await sleep(300); ks.forEach((k) => k.classList.remove('down'));
+        scene.classList.add('talking');
+        await o.talk(SAID.text, SAID.items, { rec: 2600, sort: 1300, hold: 2600 });
+        await sleep(2600);
+        scene.classList.remove('talking');
+        o.s.spaces.forEach((sp) => { sp.items = sp.items.filter((t) => !t.said); }); o.render();
       }
       running = false;
     };
@@ -433,7 +455,7 @@
   }
   // the notch opens on a note
   function notesDemo(box) {
-    const o = staticOtto(child(box), { panelH: 360, openW: 596 });
+    const o = staticOtto(child(box), { panelH: 520, openW: 596 });
     o.s.active = 'notes'; o.s.view = 'page'; o.s.page = o.s.notes[0].id; o.render();
     if (reduce) { o.setState('open', true); return { active() {} }; }
     let was = false, token = 0;
@@ -452,12 +474,21 @@
     staticOtto(host, { presence: true, openW: 560 });
     host.insertAdjacentHTML('beforeend', UI.Otto.prototype.meetHTML.call({}));
     const c = $('.ot-mcard', box); c.style.width = '540px';
+    // the same card, when the call has started: the offer to take notes
+    const cardHTML = c.innerHTML;
+    const offerHTML = '<span class="ot-offer"><span class="rd"></span><span class="tx">Design sync started<small>Take notes and to-dos from this call?</small></span><button class="go">Start notetaker <kbd>↵</kbd></button><button class="no">Not now <kbd>esc</kbd></button></span>';
+    const offer = { classList: { add() { c.innerHTML = offerHTML; c.classList.add('show'); }, remove() {} } };
     const cnt = $('.ot-presence .count', box); if (cnt) cnt.innerHTML = '<i></i>in 5′';
     if (reduce) { c.classList.add('show'); return { active() {} }; }
     let live = false, running = false;
     const run = async () => {
       if (running) return; running = true;
-      while (live) { c.classList.remove('show'); await sleep(1200); if (!live) break; c.classList.add('show'); await sleep(4200); }
+      while (live) {
+        c.classList.remove('show'); await sleep(1200); if (!live) break;
+        c.innerHTML = cardHTML; c.classList.add('show'); await sleep(3600); if (!live) break;
+        // the call starts: the card gives way to the offer to take notes
+        c.classList.remove('show'); await sleep(450); offer.classList.add('show'); await sleep(3400);
+      }
       running = false;
     };
     return { active: (v) => { live = v; if (live) run(); else c.classList.add('show'); } };

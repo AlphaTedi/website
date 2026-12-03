@@ -8,12 +8,16 @@
 <nav class="nav" aria-label="Main"><a href="index.html#features">Features</a><a href="index.html#how">How it works</a><a href="index.html#new">What’s new</a><a href="index.html#faq">FAQ</a></nav>
 <a class="btn btn-primary btn-sm" href="downloads/Otto.dmg">Download</a></header>
 <main><div class="wrap"><div class="doc"><h1>Privacy Policy</h1>
-  <p class="updated">Last updated November 3, 2026</p>
+  <p class="updated">Last updated December 3, 2026</p>
 
   <div class="card-note">
     <p>The short version: Otto stores your to-dos, notes and everything you write on your own
     Mac, and nowhere else. There is no account and no cloud copy. Your calendar is read directly
     from Apple's or Google's servers under your own account.</p>
+    <p>When you talk to Otto, your voice is recognised on your Mac. <strong>Audio is never saved
+    or sent anywhere.</strong> If you choose to connect Claude or ChatGPT, only the text Otto asks
+    it to sort or summarise goes to it, through your own account. Otto never sees that account's
+    password.</p>
     <p>Otto does have one small server of its own, for one thing only: <strong>anonymous usage
     counts, and only if you say yes</strong> — for example how many people finish the setup, or
     how often the notch is opened with the keyboard. It never receives your to-dos, notes,
@@ -25,7 +29,6 @@
   <p>
     Otto is developed by Marcello Zanetta as an individual developer, not a company.
     Contact: <a href="mailto:marcello.zanetta1@gmail.com">marcello.zanetta1@gmail.com</a>.
-    Source code: <a href="https://github.com/AlphaTedi/Otto">github.com/AlphaTedi/Otto</a>.
   </p>
 
   <h2>Data Otto stores</h2>
@@ -52,9 +55,19 @@
       <td>No — this lookup is entirely local and nothing is sent anywhere</td>
     </tr>
     <tr>
-      <td>Voice recordings (optional feature, off by default)</td>
-      <td>Transcribed on-device using Apple's Speech framework</td>
-      <td>No — audio never leaves the Mac and nothing is sent to Apple or any server for this feature</td>
+      <td>Your voice (talking to Otto, dictating, recording a meeting)</td>
+      <td>Recognised on your Mac with Apple's on-device speech recognition. The audio is never written to disk</td>
+      <td>No — audio never leaves the Mac, and nothing is sent to Apple or any server to recognise it</td>
+    </tr>
+    <tr>
+      <td>Dictations (the text of what you dictated)</td>
+      <td>On your Mac, in Voice › Dictations, deleted after 10 days (you can change this, or keep none)</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Meeting transcripts and summaries</td>
+      <td>In the meeting's note on your Mac, and in its Markdown copy, until you delete them</td>
+      <td>Only if you connected Claude or ChatGPT: the transcript, the meeting title and your notes go to it once, to write the summary</td>
     </tr>
   </table>
 
@@ -130,12 +143,42 @@
     from within Otto's Settings.
   </p>
 
+  <h2>Voice and AI</h2>
+  <p>
+    <strong>Speech.</strong> Talking to Otto, dictating anywhere and recording a meeting are all
+    recognised on your Mac. To record a meeting, Otto listens to your microphone and to the sound
+    your call app is playing (macOS asks for "System Audio Recording"); neither is saved as audio.
+    Otto also notices when an app starts using the microphone, so it can offer to take notes; it
+    never starts recording without you. While it records, a red light stays in the notch.
+  </p>
+  <p>
+    <strong>Dictating anywhere.</strong> To know when you hold the dictation key in other apps, Otto
+    needs Input Monitoring; it reacts to that key and to Esc, and never records or keeps what you
+    type. To put the words where your cursor is, it needs Accessibility and briefly uses the
+    clipboard, putting back what was there.
+  </p>
+  <p>
+    <strong>Connecting an AI (optional).</strong> Otto can use Claude (through Claude Code) or
+    ChatGPT (through Codex), on the plan you already have. You sign in on
+    Anthropic's or OpenAI's own page; Otto never sees your password, and keeps any sign-in token in
+    your Mac's Keychain. When it is connected, Otto sends it only the text it needs: what you said
+    to Otto, to turn it into to-dos, and a recorded meeting's transcript, title and your notes, to
+    write the summary. That text is handled by Anthropic or OpenAI under your own account and
+    their terms; it never passes through a server of Otto's. Without an AI connected, nothing is
+    sent. Summaries written by the AI are marked as such in the note.
+  </p>
+  <p>
+    <strong>Other people in your meetings.</strong> Their voices end up in your transcript. Let them
+    know you are taking notes; in some places the law requires everyone's consent.
+  </p>
+
   <h2>What Otto does not do</h2>
   <ul>
     <li>No tracking, and no analytics unless you opt in to the anonymous usage counts above.</li>
     <li>No advertising, and no data is ever sold or shared with advertisers.</li>
     <li>No user accounts — there is nothing to sign up for and nothing tied to a central identity.</li>
-    <li>No server — Otto's or anyone's — receives your to-dos, notes, or calendar data.</li>
+    <li>No server of Otto's receives your to-dos, notes, voice or calendar data. Only if you connect
+      Claude or ChatGPT does the text described above go to it, under your account.</li>
   </ul>
 
   <h2>Automatic updates</h2>

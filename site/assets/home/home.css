@@ -422,3 +422,18 @@ main { position: relative; z-index: 1; background: rgb(var(--bg)); border-radius
   .hero-stage { position: relative; height: auto; padding-bottom: 80px; }
   .fin-bg { opacity: 1; }
 }
+/* ⇧⌘V: the keys step aside while Otto listens and sorts */
+.scene .keys { transition: opacity .3s var(--ease); }
+.scene.talking .keys { opacity: 0; }
+/* Dictate anywhere card: fn held, the words land in another app's field */
+.mk-fn { display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; }
+.mk-fn .field { width: min(86%, 300px); height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; background: #fff; color: #17131F; font: 500 13px/1 var(--sys); box-shadow: 0 10px 26px rgba(10, 5, 30, .3); overflow: hidden; white-space: nowrap; }
+.mk-fn .typed { display: inline-block; overflow: hidden; max-width: 100%; text-overflow: clip; }
+.mk-fn .caret { width: 1.5px; height: 16px; background: #6B5CFF; margin-left: 1px; flex: none; animation: fnblink 1s steps(1) infinite; }
+.mk-fn .mk-keys span.fn { width: 74px; font-size: 20px; }
+.fc .mk-fn .typed { animation: fnland 4.2s var(--ease) infinite; }
+.fc .mk-fn .mk-keys span.fn { animation: fnhold 4.2s var(--ease) infinite; }
+@keyframes fnland { 0%, 45% { max-width: 0; opacity: 0; } 52% { opacity: 1; } 60%, 92% { max-width: 100%; opacity: 1; } 100% { max-width: 100%; opacity: 0; } }
+@keyframes fnhold { 0%, 8% { transform: none; box-shadow: 0 5px 0 #CFC6E8, 0 14px 26px rgba(10,5,30,.35); } 12%, 44% { transform: translateY(4px); box-shadow: 0 1px 0 #CFC6E8, 0 4px 10px rgba(10,5,30,.2); } 48%, 100% { transform: none; box-shadow: 0 5px 0 #CFC6E8, 0 14px 26px rgba(10,5,30,.35); } }
+@keyframes fnblink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fc .mk-fn .typed, .fc .mk-fn .mk-keys span.fn { animation: none; } }

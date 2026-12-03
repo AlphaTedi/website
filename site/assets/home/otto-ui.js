@@ -30,6 +30,9 @@
     quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
     braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
     download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+    mic: '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+    stop: '<rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
   };
   const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -97,7 +100,7 @@
         ] },
       ],
       notes: [
-        { id: id(), title: 'Monday sync', preview: 'Agenda: Q4 priorities, hiring update from Matt, launch date with Simon.', stamp: '14:05', doc: 'sync' },
+        { id: id(), title: 'Monday sync', preview: 'Summary: the launch moves to 18 November; Matt opens two hiring rounds.', stamp: '14:05', doc: 'sync' },
         { id: id(), title: 'Lisbon trip', preview: 'Flights on Friday morning. Hotel near Alfama. Ask Simon about the tram pass.', stamp: 'yesterday 18:04' },
         { id: id(), title: 'Onboarding copy', preview: 'Shorter first screen. Say what the notch does before asking for calendar access.', stamp: '29 Sep' },
         { id: id(), title: 'Books to read', preview: 'The Design of Everyday Things, Shape Up, Working in Public.', stamp: '26 Sep' },
@@ -307,8 +310,44 @@
             <span class="mirror"></span>
             <input type="text" spellcheck="false" autocomplete="off" aria-label="${notes ? 'New note' : 'New to-do'}" value="${esc(d)}" ${this.o.interactive ? '' : 'tabindex="-1"'}>
             <span class="date"></span>
-          </span>
+          </span>${notes ? '' : `
+          <span class="dk-mic" aria-hidden="true">${ic('mic')}</span>
+          <span class="dk-rec" aria-hidden="true"><span class="vx">${ic('x')}</span><span class="wave">${'<i></i>'.repeat(26)}</span><span class="vs">${ic('stop')}</span></span>`}
         </div>`;
+    }
+
+    /* what the AI proposes from one spoken sentence: a to-do per thing, each in its space and on its day */
+    propsHTML(items) {
+      const rows = items.map((it) => {
+        const sp = this.space(it.space), d = dock(sp ? sp.tint : 'work');
+        return `<div class="dk-prop" style="--b:${d.base};--rgb:${d.rgb}"><span class="pd"></span><span class="pt">${esc(it.title)}</span>${it.date ? chip(['date', it.date]) : ''}<span class="psp">${esc(sp ? sp.name : '')}</span></div>`;
+      }).join('');
+      return `<div class="dk-props">${rows}<div class="pf"><span><kbd>⌘</kbd><kbd>${RET}</kbd> Add ${items.length} to-dos</span><span><kbd>esc</kbd> Dismiss</span></div></div>`;
+    }
+
+    /* ---------- scripted demo: Talk to Otto. Record, transcribe, sort into to-dos, add them ---------- */
+    async talk(text, items, t = {}) {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const f = this.stack.querySelector('.ot-field.dk-first');
+      if (!f || this.touched) return;
+      const stop = () => { f.classList.remove('rec', 'sorting'); const p = this.stack.querySelector('.dk-props'); if (p) p.remove(); };
+      f.classList.add('rec');
+      await sleep(t.rec || 2800); if (this.touched) return stop();
+      f.classList.remove('rec');
+      this.input.value = text; this.syncField();
+      f.classList.add('sorting');
+      await sleep(t.sort || 1400); if (this.touched) return stop();
+      f.classList.remove('sorting');
+      f.insertAdjacentHTML('afterend', this.propsHTML(items));
+      await sleep(t.hold || 2800); if (this.touched) return stop();
+      this.input.value = ''; this.draft = '';
+      items.forEach((it) => {
+        const sp = this.space(it.space);
+        const td = todo(it.title, [], { chips: it.date ? [['date', it.date]] : [], said: true });
+        sp.items.unshift(td);
+        this.fresh.add(td.id);
+      });
+      this.render();
     }
 
     oldFieldHTML() {
@@ -413,8 +452,10 @@
 
     docHTML(n) {
       if (n.doc === 'sync') {
-        return `<h5>Agenda</h5><ul><li>Q4 priorities</li><li>Hiring update from Matt</li><li>Launch date with Simon</li></ul>
-          <p><br></p><p>Draft lives in <code>launch-plan.md</code>.</p>`;
+        return `<h5>Summary<span class="ai-tag">AI</span></h5><p>Q4 is about the launch: the date moves to 18 November, and Matt opens two hiring rounds.</p>
+          <h5>Decisions</h5><ul><li>Launch on 18 November</li><li>Simon owns the press kit</li></ul>
+          <h5>To-dos</h5><ul class="todo"><li>Send Simon the launch plan</li><li>Book interviews with Matt</li></ul>
+          <h5>Transcript</h5><p class="tx"><b>[00:12] Me:</b> Let’s start with the launch date.</p><p class="tx"><b>[00:31] Others:</b> Simon says the eighteenth works for press.</p>`;
       }
       return `<p>${esc(n.preview || '')}</p>`;
     }

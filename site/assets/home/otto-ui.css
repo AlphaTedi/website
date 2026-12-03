@@ -540,3 +540,59 @@
 /* meeting card in the feature box */
 .ot-mc-wrap { margin-top: 14px; }
 .ot-mc-wrap .ot-mcard { margin: 0; }
+
+/* =====================================================================
+   Voice (1.77): the mic in the first row's trailing slot while it is empty;
+   while recording the row becomes ✕ · waveform · ■; after Stop the words land
+   in the row, and with the person's AI they come back as proposals.
+   ===================================================================== */
+.ot-dock .dk-mic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--dk-text2); transition: opacity .18s, transform .18s; }
+.ot-dock .dk-mic svg.i { width: 16px; height: 16px; stroke-width: 1.8; }
+.ot-dock .ot-field.dk-first:has(.ed.has-text) .dk-mic { opacity: 0; transform: scale(.8); }
+.ot-dock .dk-rec { display: none; flex: 1; min-width: 0; align-items: center; gap: 12px; }
+.ot-dock .ot-field.rec .ed, .ot-dock .ot-field.rec .dk-mic { display: none; }
+.ot-dock .ot-field.rec .dk-rec { display: flex; animation: ot-fade-in .22s ease both; }
+.ot-dock .dk-rec .vx, .ot-dock .dk-rec .vs { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.ot-dock .dk-rec .vx { color: var(--dk-text2); background: rgba(255,255,255,.08); }
+.ot-dock .dk-rec .vx svg.i { width: 13px; height: 13px; stroke-width: 2.2; }
+.ot-dock .dk-rec .vs { color: #fff; background: #FF5A5F; }
+.ot-dock .dk-rec .vs svg.i { width: 10px; height: 10px; }
+.ot-dock .dk-rec .wave { flex: 1; height: 22px; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.ot-dock .dk-rec .wave i { width: 3px; height: 4px; border-radius: 2px; background: rgb(var(--dk)); animation: ot-wave 1.1s ease-in-out infinite; }
+.ot-dock .dk-rec .wave i:nth-child(3n) { animation-duration: .8s; }
+.ot-dock .dk-rec .wave i:nth-child(4n+1) { animation-duration: 1.35s; }
+.ot-dock .dk-rec .wave i:nth-child(5n+2) { animation-delay: -.4s; }
+.ot-dock .dk-rec .wave i:nth-child(7n+3) { animation-delay: -.7s; }
+.ot-dock .dk-rec .wave i:nth-child(2n) { animation-delay: -.25s; }
+@keyframes ot-wave { 0%, 100% { height: 4px; } 50% { height: 20px; } }
+@keyframes ot-fade-in { from { opacity: 0; } }
+/* the words, being sorted */
+.ot-dock .ot-field.sorting .mirror { background: linear-gradient(90deg, var(--dk-text2) 0%, #fff 45%, var(--dk-text2) 90%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ot-shimmer 1.2s linear infinite; }
+@keyframes ot-shimmer { to { background-position: -200% 0; } }
+.ot-dock .ot-field .ed .mirror { text-overflow: ellipsis; }
+/* proposals under the row */
+.ot-dock .dk-props { margin: 2px 0 8px; padding: 6px; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); animation: ot-props-in .38s var(--sp-hug, cubic-bezier(.2,.9,.3,1.15)) both; }
+.ot-dock .dk-prop { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: var(--dk-text); animation: ot-props-in .38s cubic-bezier(.2,.9,.3,1.15) both; }
+.ot-dock .dk-prop:nth-child(2) { animation-delay: .07s; } .ot-dock .dk-prop:nth-child(3) { animation-delay: .14s; }
+.ot-dock .dk-prop .pd { width: 16px; height: 16px; flex: none; border-radius: 5px; border: 2px dashed rgba(var(--rgb), .85); background: rgba(var(--rgb), .12); }
+.ot-dock .dk-prop .pt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ot-dock .dk-prop .psp { flex: none; height: 22px; padding: 0 8px; border-radius: 7px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; color: rgb(var(--rgb)); background: rgba(var(--rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--rgb), .2); }
+.ot-dock .dk-props .pf { display: flex; justify-content: space-between; padding: 6px 8px 2px; font-size: 11px; color: var(--dk-text3); }
+.ot-dock .dk-props .pf span { display: inline-flex; align-items: center; gap: 4px; }
+.ot-dock .dk-props kbd { min-width: 18px; height: 17px; padding: 0 4px; display: inline-grid; place-items: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.14); font: 600 10px/1 var(--sys, -apple-system, sans-serif); color: var(--dk-text2); }
+.ot-dock .dk-props kbd svg.ret { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+@keyframes ot-props-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+/* a recorded meeting's note: the summary on top, the transcript below */
+.ot-doc .ai-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; margin-left: 8px; vertical-align: 2px; border-radius: 6px; font-size: 11px; font-weight: 500; color: #C3B1FF; background: rgba(170, 140, 230, .16); }
+.ot-doc ul.todo li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 9px; vertical-align: -1px; border: 1.8px solid #9CC0FF; border-radius: 4px; }
+.ot-doc p.tx { font-size: 13px !important; line-height: 19px !important; color: #8E8E93; }
+.ot-doc p.tx b { color: #C7C7CC; font-weight: 500; }
+/* the offer to take notes when a call starts */
+.ot-offer { display: flex; align-items: center; gap: 14px; width: 100%; color: #F2F2F2; font-size: 14px; }
+.ot-offer .rd { width: 10px; height: 10px; border-radius: 50%; background: #FF5A5F; box-shadow: 0 0 0 4px rgba(255, 90, 95, .18); flex: none; }
+.ot-offer .tx { flex: 1; min-width: 0; font-weight: 600; } .ot-offer .tx small { display: block; font-size: 12px; font-weight: 400; color: #8E8E93; margin-top: 3px; }
+.ot-offer button { font: 600 13px/1 -apple-system, sans-serif; border: 0; border-radius: 999px; padding: 8px 12px; display: inline-flex; gap: 6px; align-items: center; cursor: default; white-space: nowrap; }
+.ot-offer .go { background: #fff; color: #111; } .ot-offer .no { background: rgba(255,255,255,.1); color: #D1D1D6; }
+.ot-offer kbd { font: 600 10px/1 -apple-system, sans-serif; opacity: .6; }
+.ot-dock .dk-page .ot-doc ul.todo li { padding-left: 0; }
+.ot-dock .dk-page .ot-doc ul.todo li::before { content: ""; position: static; display: inline-block; width: 12px; height: 12px; margin: 0 9px 0 2px; vertical-align: -1px; border: 1.8px solid #9CC0FF; border-radius: 4px; background: none; }

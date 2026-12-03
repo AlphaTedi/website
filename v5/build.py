@@ -7,15 +7,22 @@ DRAFT = REPO / 'site/drafts/v5/index.html'      # the same page, kept at /drafts
 A = '/assets/home/'                              # its CSS, JS, fonts and the Lion wallpaper
 P = json.load(open(REPO / 'site/drafts/v3/shared/parts.json'))
 APPLE, LOGO, T = P['APPLE'], P['LOGO'], P['T']
-V = '10'
+V = '14'
 DMG = '/downloads/Otto.dmg'
 
 # ---------- content pulled from the live site, so the facts stay the same ----------
 FAQ = dict(re.findall(r'<summary>(.*?)</summary><p>(.*?)</p>', P['FAQ']))
 FAQ = {q: a.replace(' style="color:var(--lilac)"', '').replace('href="privacy.html"', 'href="/privacy.html"') for q, a in FAQ.items()}
 FAQ['Is Otto really free?'] = 'Yes. Otto is free to download and use, with no account and no paywall.'
+FAQ['Where is my data?'] = 'On your Mac. To-dos and notes are stored locally, and a Markdown copy lives in a folder you choose (by default Documents/Otto). There is no Otto account and nothing syncs through a server. If you connect Claude or ChatGPT, only the text it sorts or summarises goes to it, through your own account.'
+# Voice and AI (1.77)
+FAQ['Do I need to pay for an AI?'] = 'No. Talking to Otto and dictating anywhere work on your Mac with nothing connected. Sorting what you say into to-dos and writing meeting summaries use Claude or ChatGPT, on the plan you already have.'
+FAQ['Is my voice sent anywhere?'] = 'No. Audio is never saved or sent, and speech is recognised on your Mac. When you connect your AI, only the text goes to it, through your own account.'
+FAQ['Which AI can I use?'] = 'Claude, through Claude Code, or ChatGPT, through Codex. You sign in in your browser, and Otto never sees your password.'
+FAQ['Does dictation work in every app?'] = 'Wherever you can type. Hold fn, speak, let go. If there is no text field, Otto keeps the words for you to copy.'
 FAQ_TABS = [
     ('Basics', ['Is Otto really free?', 'Does my Mac need a notch?', 'Which languages does it speak?']),
+    ('Voice & AI', ['Do I need to pay for an AI?', 'Is my voice sent anywhere?', 'Which AI can I use?', 'Does dictation work in every app?']),
     ('Privacy', ['Where is my data?', 'What does the anonymous usage data include?', 'Which calendars does it read?']),
     ('Install', ['Will macOS warn me when I open it?']),
 ]
@@ -37,6 +44,7 @@ def icon(name, size=20):
         'link': '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
         'image': '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-4.5-4.5L7 20"/>',
         'checks': '<path d="M3.5 7l2 2 3.5-3.5M3.5 15l2 2 3.5-3.5M12 7.5h8.5M12 15.5h8.5"/>',
+        'mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
         'keyboard': '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>',
         'lock': '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
         'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -72,7 +80,7 @@ HERO = f'''
   <div class="hero-copy">
     <div class="hero-logo intro-in" style="--d:0s" aria-label="Otto"></div>
     <h1 class="t-xl intro-in" style="--d:.12s">Your day lives<br>in the notch.</h1>
-    <p class="lead intro-in" style="--d:.3s">To-dos, notes and meetings, one hover away.</p>
+    <p class="lead intro-in" style="--d:.3s">To-dos, notes and meetings, one hover away.<br>Now you can just talk to it.</p>
     <div class="cta-row intro-in" style="--d:.45s">{btn('Download for Mac', 'dark big')}</div>
   </div>
   <div class="product-wrap intro-in" style="--d:.5s">
@@ -105,21 +113,21 @@ BLOCKS = f'''
       <article class="c3">
         <div class="viz" aria-hidden="true"><div class="fit" data-w="460" data-h="372"><div class="demo" data-viz="note"></div></div></div>
         <h3>{icon('note', 18)}Notes with room to think</h3>
-        <p>Headings, lists, checklists, links, quotes and code. Format as you type, and keep it all as Markdown.</p>
+        <p>Headings, lists, checklists and code, kept as Markdown. Record a call, and its note writes itself.</p>
       </article>
       <article class="c3">
         <div class="viz viz-top" aria-hidden="true"><div class="fit" data-w="380" data-h="330"><div class="demo" data-viz="meet"></div></div></div>
         <h3>{icon('clock', 18)}Never late for a meeting</h3>
-        <p>A countdown waits in the notch. Five minutes before, Otto opens with Join and Snooze.</p>
+        <p>A countdown waits in the notch. Five minutes before, Join and Snooze. When the call starts, Otto offers to take notes.</p>
       </article>
     </div>
   </div>
 </section>'''
 
 STEPS = [
-    ('keyboard', 'Catch it from anywhere', 'Press ⌃⇧N in any app. Otto opens with your cursor in a new to-do, and closes when you press return.', 'morning', 'keys'),
-    ('note', 'Write it down', 'Notes sit right next to your list. Headings, lists, links and code, saved as you type.', 'dusk', 'notes'),
-    ('video', 'Join on time', 'A quiet countdown in the notch. Five minutes before, Join and Snooze are one key away.', 'night', 'meeting'),
+    ('keyboard', 'Catch it from anywhere', 'Press ⌃⇧N and type, or ⇧⌘V and just say it. Said three things? With your AI connected, they land as three to-dos, each in its list.', 'morning', 'keys'),
+    ('note', 'Write it down', 'Notes sit right next to your list. Record a meeting and its note fills in: the summary, the decisions, the to-dos, the full transcript.', 'dusk', 'notes'),
+    ('video', 'Join on time', 'A quiet countdown in the notch. Five minutes before, Join and Snooze are one key away. When the call starts, Otto offers to take notes.', 'night', 'meeting'),
 ]
 steps_html = ''.join(f'''
       <button class="step{' on' if i == 0 else ''}" data-step="{i}" aria-pressed="{'true' if i == 0 else 'false'}">
@@ -129,7 +137,7 @@ steps_html = ''.join(f'''
       </button>''' for i, (ic, t, d, _, _) in enumerate(STEPS))
 def scene_ui(demo):
     keys = '<div class="keys" aria-hidden="true"><span>⌃</span><span>⇧</span><span>N</span></div>' if demo == 'keys' else ''
-    h = {'keys': 200, 'notes': 380, 'meeting': 240}[demo]
+    h = {'keys': 300, 'notes': 540, 'meeting': 240}[demo]
     return f'<div class="ui"><div class="fit" data-w="620" data-h="{h}"><div class="demo" data-demo="{demo}"></div></div></div>{keys}'
 scenes_html = ''.join(f'''
       <div class="scene{' on' if i == 0 else ''}" data-scene="{i}" data-sky="{sky}">
@@ -178,8 +186,9 @@ CARDS = [
     ('checks', 'Steps inside a to-do', 'Break a big one down without leaving the line.', 'steps'),
     ('link', 'Links, images and dates', 'Paste a link or a screenshot. It becomes a chip you can open.', 'chips'),
     ('layers', 'A space for each part of your day', 'Work, Personal, a side project. Switch with Tab.', 'spaces'),
-    ('file', 'Plain Markdown, in your folder', 'Every list is also a .md file you own. Open it in anything.', 'md'),
-    ('keyboard', 'One shortcut, from anywhere', '⌃⇧N opens Otto with the cursor in a new to-do.', 'keys'),
+    ('file', 'Plain Markdown, in your folder', 'Every list and note is also a .md file you own, meeting transcripts too. Open them in anything.', 'md'),
+    ('mic', 'Dictate anywhere', 'Hold fn in any app, speak, let go: your words land at the cursor. Tap twice to keep talking hands-free.', 'fn'),
+    ('keyboard', 'One shortcut, from anywhere', '⌃⇧N opens Otto with the cursor in a new to-do. ⇧⌘V lets you say it.', 'keys'),
     ('speed', 'Opens at your speed', 'Pick how fast it opens, the layout and the theme in Settings.', 'speed'),
     ('globe', 'English and Italian', 'Otto speaks both, and follows your Mac.', 'lang'),
     ('refresh', 'Updates itself', 'Signed, notarized, and updated from inside the app.', 'update'),
@@ -199,6 +208,8 @@ def mock(kind):
 <em>- [ ]</em> Prep for Monday’s standup
     <em>- [x]</em> Write the agenda
 <em>- [x]</em> Book the team offsite</pre></div>'''
+    if kind == 'fn':
+        return '<div class="mk mk-fn"><div class="field"><span class="typed">Running ten minutes late, start without me</span><i class="caret"></i></div><div class="mk-keys"><span class="fn">fn</span></div></div>'
     if kind == 'keys':
         return '<div class="mk mk-keys"><span>⌃</span><span>⇧</span><span>N</span></div>'
     if kind == 'speed':
